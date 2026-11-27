@@ -78,6 +78,25 @@ for (const book of culturalBooks) {
 const culturalBlockPattern = new RegExp(`${culturalStart}[\\s\\S]*?${culturalEnd}`);
 await fs.writeFile(sitemapPath, sitemapWithHerbs.replace(culturalBlockPattern, `${culturalStart}\n${culturalUrls.join('\n')}\n    ${culturalEnd}`), 'utf8');
 
+async function walkHtmlFiles(directory) {
+  const files = [];
+  for (const entry of await fs.readdir(directory, { withFileTypes: true })) {
+    const absolute = path.join(directory, entry.name);
+    if (entry.isDirectory()) files.push(...await walkHtmlFiles(absolute));
+    else if (entry.isFile() && entry.name.toLowerCase().endsWith('.html')) files.push(absolute);
+  }
+  return files;
+}
+
+const rewardStyle = '    <link rel="stylesheet" href="/reward.css?v=20261127-1">';
+const rewardScript = '    <script src="/reward.js?v=20261127-1" defer></script>';
+for (const htmlPath of await walkHtmlFiles(outDir)) {
+  let html = await fs.readFile(htmlPath, 'utf8');
+  if (!html.includes('/reward.css?v=20261127-1')) html = html.replace(/<\/head>/i, `${rewardStyle}\n</head>`);
+  if (!html.includes('/reward.js?v=20261127-1')) html = html.replace(/<\/body>/i, `${rewardScript}\n</body>`);
+  await fs.writeFile(htmlPath, html, 'utf8');
+}
+
 console.log(`站点构建完成：${outDir}`);
 console.log(`古籍审核记录 ${result.reviewed} 条，公开正文 ${result.published} 篇。`);
 console.log(`《道德经》互动阅读数据 ${daodejingReader.chapters.length} 章。`);

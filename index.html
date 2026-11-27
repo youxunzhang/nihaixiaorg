@@ -38,7 +38,7 @@
     <!-- 样式表 -->
     <link rel="stylesheet" href="style.css?v=20261020-3">
     <link rel="stylesheet" href="home-paid-materials.css?v=20261022-1">
-    <link rel="stylesheet" href="home-unified.css?v=20261023-1">
+    <link rel="stylesheet" href="home-unified.css?v=20261101-1">
     
     <!-- 网站图标 -->
     <link rel="icon" type="image/x-icon" href="/favicon.ico">
@@ -718,7 +718,9 @@
                     <p class="contact-description">交流资料目录、反馈勘误，或分享值得收录的内容</p>
                 </div>
                 <div class="contact-modal-body">
-                    <img src="assets/tao-wechat-qr.png?v=20261019" alt="网站整理者微信二维码" class="contact-qr" width="972" height="1444" loading="lazy" decoding="async">
+                    <a href="assets/tao-wechat-qr.png?v=20261019" class="contact-qr-link" data-contact-qr target="_blank" rel="noopener" aria-label="查看网站整理者微信二维码大图">
+                        <img src="assets/tao-wechat-qr.png?v=20261019" alt="网站整理者微信二维码" class="contact-qr" width="972" height="1444" loading="lazy" decoding="async">
+                    </a>
                     <p class="contact-tip">添加微信完全自愿，站内公开内容可直接浏览。</p>
                 </div>
             </div>
@@ -813,66 +815,71 @@
         <!-- 经典原文快速入口 -->
         <section class="home-classics" id="classics" aria-labelledby="homeClassicsTitle">
             <div class="container">
-                <div class="home-classics-heading">
+                <div class="home-classics-shelf-heading">
                     <div>
                         <p class="home-classics-kicker">典籍书房 · 三条阅读路径</p>
-                        <h2 id="homeClassicsTitle">从一篇原文，<br>走进三部经典</h2>
+                        <h2 id="homeClassicsTitle">从一篇原文，走进三部经典</h2>
                     </div>
-                    <div class="home-classics-intro">
-                        <span>01—03</span>
-                        <p>不必一次读完。先选一部书，从目录、卷次或名称索引进入，按自己的节奏慢慢读。</p>
-                        <a href="/guji/">进入古籍中心 <i aria-hidden="true">↗</i></a>
-                    </div>
+                    <a class="home-classics-more" href="/guji/">更多 <span aria-hidden="true">›</span></a>
                 </div>
 
-                <div class="home-classics-showcase">
-                    <article class="home-classic-feature">
-                        <div class="home-classic-feature-top">
-                            <span class="home-classic-number">壹 / 01</span>
-                            <span class="home-classic-status"><i aria-hidden="true"></i>《素问》81 篇正文已开放</span>
+                <div class="home-classics-shelf" aria-label="三部中医经典阅读入口">
+                    <article class="home-classic-book home-classic-book-neijing">
+                        <span class="home-classic-rank" aria-hidden="true">01</span>
+                        <a class="home-classic-cover" href="/guji/huangdi-neijing/" aria-label="查看《黄帝内经》完整目录">
+                            <span class="home-classic-cover-spine" aria-hidden="true">医经</span>
+                            <span class="home-classic-cover-inner">
+                                <small>素问 · 灵枢</small>
+                                <strong>黄帝内经</strong>
+                                <i aria-hidden="true">内</i>
+                                <em>古籍原文整理</em>
+                            </span>
+                        </a>
+                        <div class="home-classic-book-copy">
+                            <h3><a href="/guji/huangdi-neijing/">黄帝内经</a></h3>
+                            <p>《素问》与《灵枢》</p>
+                            <span><b>81 篇正文</b> · 162 条目录</span>
+                            <a class="home-classic-book-entry" href="/guji/huangdi-neijing/suwen/01/">从《上古天真论》开始 <i aria-hidden="true">→</i></a>
                         </div>
-                        <div class="home-classic-feature-copy">
-                            <p>首选阅读 · 素问与灵枢</p>
-                            <h3>黄帝内经</h3>
-                            <span>先从《素问》第一篇开始，也可以按两部、篇次浏览完整目录。</span>
-                        </div>
-                        <div class="home-classic-feature-actions">
-                            <a class="home-classic-primary" href="/guji/huangdi-neijing/suwen/01/">读第一篇《上古天真论》 <span aria-hidden="true">→</span></a>
-                            <a class="home-classic-secondary-link" href="/guji/huangdi-neijing/">查看 162 条目录</a>
-                        </div>
-                        <span class="home-classic-watermark" aria-hidden="true">内<br>经</span>
                     </article>
 
-                    <div class="home-classics-stack">
-                        <a class="home-classic-row home-classic-row-rust" href="/guji/shanghanlun/" aria-label="查看《伤寒论》十卷目录">
-                            <span class="home-classic-spine" aria-hidden="true">伤<br>寒</span>
-                            <span class="home-classic-row-number">贰 / 02</span>
-                            <span class="home-classic-row-copy">
-                                <small>十卷篇目 · 22 条目录</small>
+                    <article class="home-classic-book home-classic-book-shanghan">
+                        <span class="home-classic-rank" aria-hidden="true">02</span>
+                        <a class="home-classic-cover" href="/guji/shanghanlun/" aria-label="查看《伤寒论》十卷目录">
+                            <span class="home-classic-cover-spine" aria-hidden="true">仲景</span>
+                            <span class="home-classic-cover-inner">
+                                <small>十卷篇目</small>
                                 <strong>伤寒论</strong>
-                                <em>按卷次进入目录</em>
+                                <i aria-hidden="true">伤</i>
+                                <em>古籍原文目录</em>
                             </span>
-                            <i aria-hidden="true">→</i>
                         </a>
+                        <div class="home-classic-book-copy">
+                            <h3><a href="/guji/shanghanlun/">伤寒论</a></h3>
+                            <p>按卷次进入原文目录</p>
+                            <span><b>十卷篇目</b> · 22 条目录</span>
+                            <a class="home-classic-book-entry" href="/guji/shanghanlun/">查看完整目录 <i aria-hidden="true">→</i></a>
+                        </div>
+                    </article>
 
-                        <a class="home-classic-row home-classic-row-gold" href="/guji/shennong-bencao/" aria-label="浏览《神农本草经》三品索引">
-                            <span class="home-classic-spine" aria-hidden="true">本<br>草</span>
-                            <span class="home-classic-row-number">叁 / 03</span>
-                            <span class="home-classic-row-copy">
+                    <article class="home-classic-book home-classic-book-bencao">
+                        <span class="home-classic-rank" aria-hidden="true">03</span>
+                        <a class="home-classic-cover" href="/guji/shennong-bencao/" aria-label="浏览《神农本草经》三品索引">
+                            <span class="home-classic-cover-spine" aria-hidden="true">本草</span>
+                            <span class="home-classic-cover-inner">
                                 <small>上品 · 中品 · 下品</small>
                                 <strong>神农本草经</strong>
-                                <em>72 条索引 · 32 条名称资料</em>
+                                <i aria-hidden="true">草</i>
+                                <em>名称与目录索引</em>
                             </span>
-                            <i aria-hidden="true">→</i>
                         </a>
-                    </div>
-                </div>
-
-                <div class="home-classics-ledger" aria-label="古籍目录整理概览">
-                    <span><b>3</b> 部经典</span>
-                    <span><b>15</b> 个分部</span>
-                    <span><b>256</b> 条目录</span>
-                    <p>均附文献导读与整理状态</p>
+                        <div class="home-classic-book-copy">
+                            <h3><a href="/guji/shennong-bencao/">神农本草经</a></h3>
+                            <p>按上、中、下三品浏览</p>
+                            <span><b>72 条索引</b> · 32 条名称资料</span>
+                            <a class="home-classic-book-entry" href="/guji/shennong-bencao/">进入三品索引 <i aria-hidden="true">→</i></a>
+                        </div>
+                    </article>
                 </div>
             </div>
         </section>
@@ -880,63 +887,33 @@
         <!-- 首页本草名称精选 -->
         <section class="home-herbs" id="herbs" aria-labelledby="homeHerbsTitle">
             <div class="container home-herbs-layout">
-                <header class="home-herbs-heading">
-                    <p class="home-herbs-kicker">《神农本草经》· 名称档案</p>
-                    <h2 id="homeHerbsTitle">先认名字，<br>再进入原典</h2>
-                    <p class="home-herbs-intro">从六个常见名称开始，查看它们在古籍目录中的位置、异名与版本字形。</p>
-                    <div class="home-herbs-scope">
-                        <span>本页只记录</span>
-                        <strong>名称 · 异名 · 目录位置</strong>
-                        <small>仅作名称与文献索引，不作应用说明</small>
-                    </div>
-                    <a class="home-herbs-all" href="/guji/shennong-bencao/shangpin/">浏览全部 32 条名称档案 <span aria-hidden="true">→</span></a>
-                </header>
-                <div class="home-herbs-catalog">
-                    <div class="home-herbs-catalog-title"><strong>六条精选</strong><span>点击名称查看资料</span></div>
-                    <div class="home-herbs-grid">
-                    <a class="home-herb-card" href="/guji/shennong-bencao/shangpin/renshen/">
-                        <span class="home-herb-index" aria-hidden="true">01</span><span class="home-herb-seal" aria-hidden="true">参</span>
-                        <span class="home-herb-copy"><small>上品 · 28</small><h3>人参</h3><p>人衔 · 鬼盖</p></span><span class="home-herb-arrow" aria-hidden="true">↗</span>
-                    </a>
-                    <a class="home-herb-card" href="/guji/shennong-bencao/shangpin/gancao/">
-                        <span class="home-herb-index" aria-hidden="true">02</span><span class="home-herb-seal" aria-hidden="true">甘</span>
-                        <span class="home-herb-copy"><small>上品 · 27</small><h3>甘草</h3><p>目录未另列异名</p></span><span class="home-herb-arrow" aria-hidden="true">↗</span>
-                    </a>
-                    <a class="home-herb-card" href="/guji/shennong-bencao/shangpin/huangqi/">
-                        <span class="home-herb-index" aria-hidden="true">03</span><span class="home-herb-seal" aria-hidden="true">芪</span>
-                        <span class="home-herb-copy"><small>上品 · 30</small><h3>黄芪</h3><p>戴糁 · 黄耆</p></span><span class="home-herb-arrow" aria-hidden="true">↗</span>
-                    </a>
-                    <a class="home-herb-card" href="/guji/shennong-bencao/shangpin/danggui/">
-                        <span class="home-herb-index" aria-hidden="true">04</span><span class="home-herb-seal" aria-hidden="true">归</span>
-                        <span class="home-herb-copy"><small>上品 · 31</small><h3>当归</h3><p>条目附名：干归</p></span><span class="home-herb-arrow" aria-hidden="true">↗</span>
-                    </a>
-                    <a class="home-herb-card" href="/guji/shennong-bencao/shangpin/fuling/">
-                        <span class="home-herb-index" aria-hidden="true">05</span><span class="home-herb-seal" aria-hidden="true">苓</span>
-                        <span class="home-herb-copy"><small>上品 · 32</small><h3>茯苓</h3><p>木部 · 附名伏兔</p></span><span class="home-herb-arrow" aria-hidden="true">↗</span>
-                    </a>
-                    <a class="home-herb-card" href="/guji/shennong-bencao/shangpin/shuyu/">
-                        <span class="home-herb-index" aria-hidden="true">06</span><span class="home-herb-seal" aria-hidden="true">薯</span>
-                        <span class="home-herb-copy"><small>上品 · 26</small><h3>署豫（薯蓣）</h3><p>山芋 · 原目录字形</p></span><span class="home-herb-arrow" aria-hidden="true">↗</span>
-                    </a>
-                    </div>
-                </div>
-            </div>
-        </section>
-
-        <!-- 中医书库入口 -->
-        <section class="home-library-entry" aria-labelledby="homeLibraryTitle">
-            <div class="container home-library-grid">
-                <div class="home-library-copy">
-                    <p class="home-library-kicker">新栏目 · 中医书库</p>
-                    <h2 id="homeLibraryTitle">读经典，先找到正确的次序</h2>
-                    <p>按入门、经典、针灸、本草、伤寒、温病与养生浏览医书，也可以从名医与专题阅读路线进入。</p>
-                    <div class="home-library-actions">
-                        <a class="home-library-primary" href="books.html">进入中医书库</a>
-                        <a href="books.html#topics">查看专题书单</a>
-                    </div>
-                </div>
-                <div class="home-library-books" aria-label="中医经典书目">
-                    <span>黄帝内经</span><span>伤寒论</span><span>金匮要略</span><span>神农本草经</span>
+                <div class="home-herbs-showcase">
+                    <header class="home-herbs-heading">
+                        <p class="home-herbs-kicker">《神农本草经》· 名称档案</p>
+                        <h2 id="homeHerbsTitle">中草药</h2>
+                        <p class="home-herbs-intro">从人参、甘草、黄芪等常见名称开始，查看它们在古籍目录中的位置、异名与版本字形。</p>
+                        <div class="home-herbs-scope">
+                            <span>本页只记录</span>
+                            <strong>名称 · 异名 · 目录位置</strong>
+                            <small>仅作名称与文献索引，不作应用说明</small>
+                        </div>
+                        <a class="home-herbs-all" href="/guji/shennong-bencao/shangpin/">浏览全部 32 条名称档案 <span aria-hidden="true">→</span></a>
+                    </header>
+                    <figure class="home-herbs-visual">
+                        <div class="home-herbs-visual-item home-herbs-visual-main">
+                            <img src="assets/herbs/gancao.jpg" width="484" height="594" loading="lazy" decoding="async" alt="甘草植物图谱">
+                            <span>甘草 · 植物图谱</span>
+                        </div>
+                        <div class="home-herbs-visual-item">
+                            <img src="assets/herbs/huangqi.jpg" width="1280" height="1280" loading="lazy" decoding="async" alt="黄芪饮片图像">
+                            <span>黄芪 · 饮片</span>
+                        </div>
+                        <div class="home-herbs-visual-item">
+                            <img src="assets/herbs/danggui.jpg" width="1280" height="1280" loading="lazy" decoding="async" alt="当归饮片图像">
+                            <span>当归 · 饮片</span>
+                        </div>
+                        <figcaption>植物图像与传统图谱，仅作名称辨识</figcaption>
+                    </figure>
                 </div>
             </div>
         </section>
@@ -1056,7 +1033,7 @@
                         <p class="paid-eyebrow">学习资料整理 · 可先查看目录</p>
                         <h2>精选学习资料馆</h2>
                     </div>
-                    <p>资料内容持续整理和更新。你可以先查看分类与详细目录，再通过微信了解当前版本、适合人群和获取方式。</p>
+                    <p>先查看完整目录，确认内容适合自己后，再通过微信了解当前版本、适合人群和获取方式。</p>
                 </div>
 
                 <div class="paid-materials-grid">
@@ -1067,7 +1044,7 @@
                             <h3>倪海厦中医学习资料</h3>
                             <p>按经典课程、文字笔记、音频讲座和专题内容分类整理。</p>
                             <ul><li>针灸、黄帝内经、神农本草经</li><li>伤寒论、金匮要略及配套笔记</li><li>访谈、演讲、仲景心法与专题资料</li></ul>
-                            <div class="paid-card-actions"><a href="nihaixia-materials.html">查看详细目录</a><button type="button" class="contact-author-btn">交流建议</button></div>
+                            <div class="paid-card-actions"><a href="nihaixia-materials.html" data-material-detail="nihaixia">查看完整目录</a><button type="button" class="contact-author-btn" data-material="nihaixia">微信获取资料</button></div>
                         </div>
                     </article>
 
@@ -1078,7 +1055,7 @@
                             <h3>八部金刚功资料</h3>
                             <p>不同清晰度与用途的演示、讲解、跟练和图文版本。</p>
                             <ul><li>张至顺道长相关演示与讲座</li><li>高清、4K、字幕与跟练版本</li><li>音频、PDF电子书和动作图解</li></ul>
-                            <div class="paid-card-actions"><a href="badajingang-materials.html">查看详细目录</a><button type="button" class="contact-author-btn">交流建议</button></div>
+                            <div class="paid-card-actions"><a href="badajingang-materials.html" data-material-detail="badajingang">查看完整目录</a><button type="button" class="contact-author-btn" data-material="badajingang">微信获取资料</button></div>
                         </div>
                     </article>
 
@@ -1089,14 +1066,14 @@
                             <h3>道德经资料</h3>
                             <p>古籍原文、分章课程和不同角度的专题讲解资料。</p>
                             <ul><li>30节、40节、81节与95讲</li><li>《向老子问道》《老子的人生智慧》</li><li>《吕祖道德经秘要》分篇视频</li></ul>
-                            <div class="paid-card-actions"><a href="taodejing-materials.html">查看详细目录</a><button type="button" class="contact-author-btn">交流建议</button></div>
+                            <div class="paid-card-actions"><a href="taodejing-materials.html" data-material-detail="taodejing">查看完整目录</a><button type="button" class="contact-author-btn" data-material="taodejing">微信获取资料</button></div>
                         </div>
                     </article>
                 </div>
 
                 <div class="paid-purchase-panel paid-purchase-panel-simple">
-                    <h3>让珍贵的中医知识，更容易被找到</h3>
-                    <button type="button" class="contact-author-btn paid-contact-button">反馈与交流</button>
+                    <h3>需要哪套资料？查看目录后再联系获取</h3>
+                    <button type="button" class="contact-author-btn paid-contact-button" data-material="all">查看资料获取方式</button>
                 </div>
             </div>
         </section>
@@ -1418,7 +1395,7 @@
     
     <!-- 延迟加载非关键JavaScript -->
     <script src="ziwu-data.js?v=20260724" defer></script>
-    <script src="main.js?v=20261022-2" defer></script>
+    <script src="main.js?v=20261127-1" defer></script>
     <script>
         // 呼吸练习位于首屏之后，在浏览器空闲时再加载交互脚本。
         window.addEventListener('load', function () {

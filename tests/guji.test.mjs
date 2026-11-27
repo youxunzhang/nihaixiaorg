@@ -114,7 +114,7 @@ test('古籍首页使用五部经典卡片，网站首页保留三部中医经�
   assert.match(libraryHtml, /五部古籍，一套阅读路径/);
   assert.match(libraryHtml, /href="\/guji\/yijing\/"/);
   assert.match(libraryHtml, /href="\/guji\/daodejing\/"/);
-  assert.match(libraryHtml, /查看导读与目录/);
+  assert.match(libraryHtml, /直接打开完整目录/);
 
   const booksHtml = await fs.readFile(path.resolve('books.html'), 'utf8');
   assert.doesNotMatch(booksHtml, /购买|buy-link|go\.html\?book=/);
@@ -127,7 +127,8 @@ test('古籍首页使用五部经典卡片，网站首页保留三部中医经�
   assert.match(homeHtml, /href="\/guji\/shanghanlun\/"/);
   assert.match(homeHtml, /href="\/guji\/shennong-bencao\/"/);
   assert.match(homeHtml, /32 条名称资料/);
-  assert.match(homeHtml, /反馈与交流/);
+  assert.match(homeHtml, /微信获取资料/);
+  assert.match(homeHtml, /查看资料获取方式/);
   assert.doesNotMatch(homeHtml, /<ol><li><span>1<\/span>添加好友/);
   assert.ok(
     homeHtml.indexOf('倪海厦老师简介') < homeHtml.indexOf('id="classics"'),
@@ -135,14 +136,14 @@ test('古籍首页使用五部经典卡片，网站首页保留三部中医经�
   );
 });
 
-test('首页提供六个本草名称入口，穴位模型提供四视图控制', async () => {
+test('首页精简本草展示与书库推荐，穴位模型提供四视图控制', async () => {
   const homeHtml = await fs.readFile(path.resolve('index.html'), 'utf8');
   const herbSection = homeHtml.match(/<section class="home-herbs"[\s\S]*?<\/section>/)?.[0] || '';
   assert.match(herbSection, /id="herbs"/);
-  for (const slug of ['renshen', 'gancao', 'huangqi', 'danggui', 'fuling', 'shuyu']) {
-    assert.match(herbSection, new RegExp(`/guji/shennong-bencao/shangpin/${slug}/`));
-  }
+  assert.match(herbSection, /浏览全部 32 条名称档案/);
+  assert.doesNotMatch(herbSection, /home-herbs-catalog|home-herb-card|六条名称档案/);
   assert.doesNotMatch(herbSection, /主治|功效|疗效|剂量|处方|服用|疾病|治疗|诊断|禁忌/);
+  assert.doesNotMatch(homeHtml, /home-library-entry|读经典，先找到正确的次序/);
 
   const modelHtml = await fs.readFile(path.resolve('acupoints.html'), 'utf8');
   for (const view of ['0', '90', '180', '270']) assert.match(modelHtml, new RegExp(`data-view="${view}"`));
@@ -168,7 +169,18 @@ test('五部古籍页都有实际文献导读内容', async () => {
     const html = renderBookPage(catalog, book, []);
     assert.match(html, /class="book-guide-grid"/);
     assert.match(html, new RegExp(book.guideSections[0].title));
+    assert.match(html, /一页完整目录/);
+    assert.doesNotMatch(html, /class="volume-grid"/);
+    for (const volume of book.volumes) assert.match(html, new RegExp(`id="volume-${volume.slug}"`));
   }
+
+  const neijing = catalog.books.find((book) => book.id === 'huangdi-neijing');
+  const directHtml = renderBookPage(catalog, neijing, [approved]);
+  assert.match(directHtml, /href="\/guji\/huangdi-neijing\/suwen\/01\/"/);
+  assert.ok(
+    directHtml.indexOf('book-complete-catalog') < directHtml.indexOf('book-guide-section'),
+    '进入书籍后应先看到完整目录，再看到文献导读',
+  );
 });
 
 test('上品本草名称页完整覆盖目录且只提供目录、异名和版本资料', async () => {
@@ -388,9 +400,12 @@ test('首页人物经历与资料共建入口使用中性可信表述', async ()
   assert.match(mainJs, /class="nav-link dropdown-toggle">养生/);
   assert.doesNotMatch(mainJs, /href="index\.html#breathing" class="nav-link">呼吸/);
   assert.doesNotMatch(home, /治愈众多|疑难杂症患者|未经核实的疗效/);
-  assert.match(home, /让珍贵的中医知识，更容易被找到/);
+  assert.match(home, /需要哪套资料？查看目录后再联系获取/);
   assert.match(home, /paid-purchase-panel paid-purchase-panel-simple/);
-  assert.match(home, /反馈与交流/);
+  assert.match(home, /微信获取资料/);
+  assert.match(mainJs, /material_detail_open/);
+  assert.match(mainJs, /material_wechat_open/);
+  assert.match(mainJs, /material_wechat_qr_open/);
   assert.doesNotMatch(home, /站内公开内容均可直接浏览/);
   assert.doesNotMatch(home, /反馈失效链接|指出文字疏漏|补充可靠来源/);
   assert.doesNotMatch(home, /class="paid-qr"/);
@@ -440,6 +455,28 @@ test('中医书籍页区分倪海厦课程体系、古籍与后人整理资料',
   assert.match(books, /册数增加不等于内容增加/);
   assert.match(books, /不能据此自行诊断、开方、用药或操作针灸/);
   assert.doesNotMatch(books, /购买|buy-link|go\.html\?book=/);
+});
+
+test('全站构建统一提供自愿赞赏入口与两种收款方式', async () => {
+  const [home, reader, rewardJs, rewardCss] = await Promise.all([
+    fs.readFile(path.resolve('dist/index.html'), 'utf8'),
+    fs.readFile(path.resolve('dist/guji/huangdi-neijing/suwen/01/index.html'), 'utf8'),
+    fs.readFile(path.resolve('dist/reward.js'), 'utf8'),
+    fs.readFile(path.resolve('dist/reward.css'), 'utf8')
+  ]);
+
+  for (const page of [home, reader]) {
+    assert.match(page, /\/reward\.css\?v=20261127-1/);
+    assert.match(page, /\/reward\.js\?v=20261127-1/);
+  }
+  assert.match(rewardJs, /赞赏支持/);
+  assert.match(rewardJs, /赞赏完全自愿/);
+  assert.match(rewardJs, /wechat-reward\.png/);
+  assert.match(rewardJs, /alipay-reward\.png/);
+  assert.match(rewardCss, /\.reward-modal-panel/);
+  assert.match(rewardJs, /reward-context-hidden/);
+  assert.equal(await fileExists(path.resolve('dist/assets/reward/wechat-reward.png')), true);
+  assert.equal(await fileExists(path.resolve('dist/assets/reward/alipay-reward.png')), true);
 });
 
 async function fileExists(file) {

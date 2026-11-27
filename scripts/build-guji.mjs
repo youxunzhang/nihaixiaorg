@@ -3,6 +3,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import {
   assertCatalog,
+  chapterUrlFor,
   isPublishableHerbProfile,
   isPublicChapter,
   outputPathForChapter,
@@ -84,11 +85,13 @@ export async function buildGuji({ outDir = path.join(projectRoot, 'dist', 'guji'
   const herbBook = findBook(catalog, 'shennong-bencao');
   for (const profile of herbProfiles) {
     const volume = findVolume(herbBook, profile.volumeId);
-    const siblings = herbProfiles.filter((item) => item.volumeId === profile.volumeId);
-    const currentIndex = siblings.findIndex((item) => item.id === profile.id);
-    const asNav = (item) => item ? {
-      title: item.displayName || item.name,
-      url: `/guji/${herbBook.slug}/${volume.slug}/${item.slug}/`
+    const siblings = herbBook.volumes.flatMap((itemVolume) => herbProfiles
+      .filter((item) => item.volumeId === itemVolume.id)
+      .map((item) => ({ item, volume: itemVolume })));
+    const currentIndex = siblings.findIndex(({ item }) => item.id === profile.id);
+    const asNav = (record) => record ? {
+      title: record.item.displayName || record.item.name,
+      url: `/guji/${herbBook.slug}/${record.volume.slug}/${record.item.slug}/`
     } : null;
     await writePage(
       path.join(outDir, herbBook.slug, volume.slug, profile.slug, 'index.html'),
@@ -102,9 +105,12 @@ export async function buildGuji({ outDir = path.join(projectRoot, 'dist', 'guji'
   for (const chapter of published) {
     const book = findBook(catalog, chapter.bookId);
     const volume = findVolume(book, chapter.volumeId);
-    const siblings = published.filter((item) => item.bookId === book.id && item.volumeId === volume.id).sort((a, b) => a.order - b.order);
-    const currentIndex = siblings.findIndex((item) => item.id === chapter.id);
-    const asNav = (item) => item ? { title: item.title, url: `${book.id === 'shanghanlun' ? `/guji/${book.slug}` : `/guji/${book.slug}/${volume.slug}`}/${item.slug}/` } : null;
+    const siblings = book.volumes.flatMap((itemVolume) => published
+      .filter((item) => item.bookId === book.id && item.volumeId === itemVolume.id)
+      .sort((a, b) => a.order - b.order)
+      .map((item) => ({ item, volume: itemVolume })));
+    const currentIndex = siblings.findIndex(({ item }) => item.id === chapter.id);
+    const asNav = (record) => record ? { title: record.item.title, url: chapterUrlFor(book, record.volume, record.item) } : null;
     await writePage(outputPathForChapter(outDir, book, volume, chapter), renderReaderPage(catalog, book, volume, chapter, { previous: asNav(siblings[currentIndex - 1]), next: asNav(siblings[currentIndex + 1]) }));
   }
 

@@ -265,11 +265,61 @@ function initMobileMenu() {
 }
 
 // 联系作者弹窗
+const materialContactCopy = {
+    nihaixia: {
+        label: '倪海厦资料',
+        subtitle: '倪海厦学习资料 · 微信获取',
+        title: '添加微信获取倪海厦学习资料'
+    },
+    badajingang: {
+        label: '八部金刚功资料',
+        subtitle: '八部金刚功资料 · 微信获取',
+        title: '添加微信获取八部金刚功资料'
+    },
+    taodejing: {
+        label: '道德经资料',
+        subtitle: '道德经资料 · 微信获取',
+        title: '添加微信获取道德经资料'
+    },
+    all: {
+        label: '资料',
+        subtitle: '学习资料 · 获取说明',
+        title: '添加微信了解资料获取方式'
+    }
+};
+
+function trackSiteEvent(name, parameters = {}) {
+    window.dataLayer = window.dataLayer || [];
+    window.gtag = window.gtag || function () { window.dataLayer.push(arguments); };
+    window.gtag('event', name, parameters);
+}
+
 function openContactModal(event) {
     if (event) event.preventDefault();
 
     const modal = document.getElementById('contactModal');
     if (!modal) return;
+
+    const material = event?.currentTarget?.dataset?.material || '';
+    const contactCopy = materialContactCopy[material];
+    const subtitle = modal.querySelector('.contact-subtitle');
+    const title = modal.querySelector('.contact-title');
+    const description = modal.querySelector('.contact-description');
+    const tip = modal.querySelector('.contact-tip');
+
+    modal.dataset.material = material;
+    if (contactCopy) {
+        subtitle.textContent = contactCopy.subtitle;
+        title.textContent = contactCopy.title;
+        description.textContent = `扫码后请备注“${contactCopy.label}”，添加后发送所需资料名称，即可了解目录、版本与获取方式。`;
+        tip.textContent = `微信备注：${contactCopy.label} · 站内公开内容可直接浏览。`;
+        trackSiteEvent('material_wechat_open', { material_type: material });
+    } else {
+        subtitle.textContent = '关于本站 · 资料共建';
+        title.textContent = '与网站整理者交流';
+        description.textContent = '交流资料目录、反馈勘误，或分享值得收录的内容';
+        tip.textContent = '添加微信完全自愿，站内公开内容可直接浏览。';
+    }
 
     modal.classList.add('active');
     modal.setAttribute('aria-hidden', 'false');
@@ -292,6 +342,15 @@ function initContactModal() {
     };
 
     triggers.forEach(trigger => trigger.addEventListener('click', openContactModal));
+    document.querySelectorAll('[data-material-detail]').forEach(link => {
+        link.addEventListener('click', () => {
+            trackSiteEvent('material_detail_open', { material_type: link.dataset.materialDetail });
+        });
+    });
+    modal.querySelector('[data-contact-qr]')?.addEventListener('click', () => {
+        if (!modal.dataset.material) return;
+        trackSiteEvent('material_wechat_qr_open', { material_type: modal.dataset.material });
+    });
     closeBtn.addEventListener('click', closeModal);
 
     modal.addEventListener('click', (event) => {

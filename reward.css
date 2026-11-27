@@ -1,0 +1,192 @@
+/* 全站赞赏支持入口 */
+.reward-support-trigger {
+    position: fixed;
+    z-index: 1490;
+    right: 24px;
+    bottom: 24px;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 46px;
+    padding: 0 17px;
+    border: 1px solid rgba(126, 82, 56, .22);
+    border-radius: 999px;
+    color: #fffaf0;
+    background: #8a5b45;
+    box-shadow: 0 10px 28px rgba(51, 38, 29, .2);
+    font: 700 14px/1 "Noto Serif SC", "Songti SC", SimSun, serif;
+    cursor: pointer;
+    transition: transform .2s ease, background .2s ease, box-shadow .2s ease;
+}
+.reward-support-trigger:hover,
+.reward-support-trigger:focus-visible {
+    background: #744936;
+    box-shadow: 0 13px 32px rgba(51, 38, 29, .25);
+    transform: translateY(-2px);
+}
+.reward-support-trigger.reward-context-hidden {
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    transform: translateY(12px);
+}
+.reward-support-trigger:focus-visible,
+.reward-modal-close:focus-visible,
+.reward-qr-link:focus-visible {
+    outline: 3px solid rgba(191, 146, 73, .42);
+    outline-offset: 3px;
+}
+.reward-support-trigger svg {
+    width: 19px;
+    height: 19px;
+    fill: none;
+    stroke: currentColor;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    stroke-width: 1.8;
+}
+
+.reward-modal[hidden] { display: none; }
+.reward-modal {
+    position: fixed;
+    z-index: 2500;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    padding: 24px;
+}
+.reward-modal-backdrop {
+    position: absolute;
+    inset: 0;
+    background: rgba(20, 27, 23, .68);
+    backdrop-filter: blur(5px);
+}
+.reward-modal-panel {
+    position: relative;
+    width: min(640px, 100%);
+    max-height: calc(100vh - 48px);
+    overflow: auto;
+    border: 1px solid #d7c6aa;
+    border-radius: 18px;
+    color: #24352e;
+    background: #f8f4eb;
+    box-shadow: 0 30px 85px rgba(0, 0, 0, .28);
+}
+.reward-modal-header {
+    padding: 28px 58px 20px 28px;
+    border-bottom: 1px solid #e0d5c2;
+}
+.reward-modal-kicker {
+    margin: 0 0 8px;
+    color: #a34b38;
+    font-size: 12px;
+    font-weight: 800;
+    letter-spacing: .16em;
+}
+.reward-modal-title {
+    margin: 0;
+    color: #173f33;
+    font: 700 clamp(27px, 3.5vw, 34px)/1.25 KaiTi, STKaiti, serif;
+}
+.reward-modal-description {
+    margin: 11px 0 0;
+    color: #746d63;
+    font-size: 14px;
+    line-height: 1.8;
+}
+.reward-modal-close {
+    position: absolute;
+    z-index: 2;
+    top: 18px;
+    right: 18px;
+    display: grid;
+    place-items: center;
+    width: 38px;
+    height: 38px;
+    padding: 0;
+    border: 1px solid #d8ccba;
+    border-radius: 50%;
+    color: #506058;
+    background: rgba(255, 255, 255, .72);
+    font: 400 25px/1 Arial, sans-serif;
+    cursor: pointer;
+}
+.reward-modal-close:hover { color: #fff; background: #315b4d; }
+.reward-options {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px;
+    padding: 20px 28px 25px;
+}
+.reward-option {
+    margin: 0;
+    padding: 12px;
+    border: 1px solid #d9ccb7;
+    border-radius: 13px;
+    background: rgba(255, 255, 255, .76);
+    text-align: center;
+}
+.reward-qr-link {
+    display: grid;
+    place-items: center;
+    min-height: 215px;
+    border-radius: 9px;
+    background: #fff;
+}
+.reward-option img {
+    display: block;
+    width: 100%;
+    height: min(215px, 31vh);
+    object-fit: contain;
+}
+.reward-option figcaption {
+    margin-top: 10px;
+    color: #2f4f43;
+    font-size: 15px;
+    font-weight: 800;
+}
+.reward-option figcaption small {
+    display: block;
+    margin-top: 4px;
+    color: #8a8175;
+    font-size: 11px;
+    font-weight: 400;
+}
+.reward-modal-note {
+    margin: -5px 28px 22px;
+    color: #8a8175;
+    font-size: 12px;
+    line-height: 1.7;
+    text-align: center;
+}
+body.reward-modal-open { overflow: hidden; }
+
+@media (max-width: 650px) {
+    .reward-support-trigger {
+        right: 14px;
+        bottom: 14px;
+        width: 48px;
+        height: 48px;
+        min-height: 0;
+        justify-content: center;
+        padding: 0;
+    }
+    .reward-support-trigger span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+    .reward-modal { padding: 12px; }
+    .reward-modal-panel { max-height: calc(100vh - 24px); border-radius: 14px; }
+    .reward-modal-header { padding: 28px 54px 19px 22px; }
+    .reward-modal-title { font-size: 28px; }
+    .reward-options { grid-template-columns: 1fr; gap: 12px; padding: 16px 20px 22px; }
+    .reward-qr-link { min-height: 0; }
+    .reward-option img { height: min(205px, 31vh); }
+    .reward-modal-note { margin: -4px 22px 22px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .reward-support-trigger { transition: none; }
+}
+
+@media print {
+    .reward-support-trigger,
+    .reward-modal { display: none !important; }
+}

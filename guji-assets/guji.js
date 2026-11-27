@@ -42,6 +42,10 @@
         item.hidden = !show;
         if (show) visible += 1;
       });
+      document.querySelectorAll('.book-catalog-group').forEach(function (group) {
+        const groupItems = Array.from(group.querySelectorAll('.classic-toc > li'));
+        group.hidden = Boolean(query) && groupItems.length > 0 && groupItems.every(function (item) { return item.hidden; });
+      });
       if (empty) empty.hidden = visible !== 0;
     }
     input.addEventListener('input', update);

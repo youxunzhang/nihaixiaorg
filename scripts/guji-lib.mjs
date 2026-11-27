@@ -93,6 +93,12 @@ export function chapterCatalog(book, volume) {
   }));
 }
 
+export function chapterUrlFor(book, volume, chapter) {
+  return book.id === 'shanghanlun'
+    ? `/guji/${book.slug}/${chapter.slug}/`
+    : `/guji/${book.slug}/${volume.slug}/${chapter.slug}/`;
+}
+
 function jsonLd(data) {
   return `<script type="application/ld+json">${JSON.stringify(data).replaceAll('<', '\\u003c')}</script>`;
 }
@@ -135,7 +141,7 @@ function shell({ title, description, canonical, active = 'guji', breadcrumbs = [
   <meta name="robots" content="index,follow,max-image-preview:large">
   <link rel="canonical" href="${canonical}">
   <link rel="icon" href="/favicon.ico">
-  <link rel="stylesheet" href="/guji/guji.css?v=20261021">
+  <link rel="stylesheet" href="/guji/guji.css?v=20261126-1">
   ${structuredData}
   ${breadcrumbs.length ? breadcrumbJson(breadcrumbs) : ''}
 </head>
@@ -157,7 +163,7 @@ function shell({ title, description, canonical, active = 'guji', breadcrumbs = [
     <p>本站为个人建立的独立资料整理网站，非任何医家、家属、机构或出版社的官方网站。</p>
   </footer>
   <button class="guji-top" type="button" aria-label="返回顶部">↑</button>
-  <script src="/guji/guji.js?v=20261020-1" defer></script>
+  <script src="/guji/guji.js?v=20261126-1" defer></script>
 </body>
 </html>`;
 }
@@ -190,7 +196,7 @@ export function renderLibraryIndex(catalog, publishedChapters = []) {
       <div class="classic-card-top"><span class="classic-card-mark" aria-hidden="true">${cardMarks[index] || '典'}</span><span class="classic-card-number" aria-hidden="true">${String(index + 1).padStart(2, '0')}</span></div>
       <div class="classic-card-copy"><p class="classic-card-kicker">${escapeHtml(book.subtitle)}</p><h2>${escapeHtml(book.title)}</h2><p>${escapeHtml(book.summary)}</p></div>
       <dl class="classic-card-metrics"><div><dt>目录结构</dt><dd><strong>${book.volumes.length}</strong> ${structureUnit}</dd></div><div><dt>${entryLabel}</dt><dd><strong>${entryCount}</strong> 条</dd></div><div><dt>${publishedLabel}</dt><dd><strong>${publishedCount}</strong> 篇</dd></div></dl>
-      <a class="guji-primary-link" href="/guji/${book.slug}/"><span>查看导读与目录</span><span class="classic-link-arrow" aria-hidden="true">→</span></a>
+      <a class="guji-primary-link" href="/guji/${book.slug}/"><span>直接打开完整目录</span><span class="classic-link-arrow" aria-hidden="true">→</span></a>
     </article>`;
   }).join('');
 
@@ -214,12 +220,6 @@ export function renderLibraryIndex(catalog, publishedChapters = []) {
   });
 }
 
-function volumeSummary(book, volume) {
-  const entries = volume.chapters || volume.entries;
-  const qualifier = volume.entries ? `已对照 ${entries.length} 条 / 传统计数 ${volume.expectedCount} 条` : `${entries.length} 篇目录`;
-  return `<article class="volume-card"><p>${escapeHtml(qualifier)}</p><h2>${escapeHtml(volume.title)}</h2><p>${escapeHtml(volume.description || '按原书篇次浏览。')}</p><a href="/guji/${book.slug}/${volume.slug}/">打开目录 <span aria-hidden="true">→</span></a></article>`;
-}
-
 function renderBookGuide(book) {
   const sections = (book.guideSections || []).map((section, index) => `<article class="book-guide-card"><span>${String(index + 1).padStart(2, '0')}</span><h3>${escapeHtml(section.title)}</h3><p>${escapeHtml(section.text)}</p></article>`).join('');
   if (!sections) return '';
@@ -229,14 +229,46 @@ function renderBookGuide(book) {
 export function renderBookPage(catalog, book, publishedChapters = []) {
   const source = catalog.sources[book.sourceId];
   const crumbs = [{ name: '首页', url: '/' }, { name: '经典原文', url: '/guji/' }, { name: book.title, url: `/guji/${book.slug}/` }];
-  const volumes = book.volumes.map((volume) => volumeSummary(book, volume)).join('');
+  const publicByKey = new Map(publishedChapters.map((chapter) => [`${chapter.bookId}/${chapter.volumeId}/${chapter.slug}`, chapter]));
+  const herbProfiles = (catalog.herbProfiles || []).filter(isPublishableHerbProfile);
+  const catalogGroups = book.volumes.map((volume) => {
+    const isHerbIndex = Array.isArray(volume.entries);
+    const entries = isHerbIndex
+      ? volume.entries.map((title, index) => ({ title, order: index + 1 }))
+      : chapterCatalog(book, volume);
+    const herbByName = new Map(herbProfiles.filter((profile) => profile.volumeId === volume.id).map((profile) => [profile.name, profile]));
+    const readableCount = isHerbIndex
+      ? herbByName.size
+      : entries.filter((entry) => publicByKey.has(`${book.id}/${volume.id}/${entry.slug}`)).length;
+    const rows = entries.map((entry) => {
+      const published = !isHerbIndex && publicByKey.get(`${book.id}/${volume.id}/${entry.slug}`);
+      const herbProfile = isHerbIndex && herbByName.get(entry.title);
+      const number = String(entry.order).padStart(2, '0');
+      const link = published
+        ? `<a href="${chapterUrlFor(book, volume, entry)}">${escapeHtml(entry.title)}</a><span class="toc-status published">可直接阅读</span>`
+        : herbProfile
+          ? `<a href="/guji/${book.slug}/${volume.slug}/${herbProfile.slug}/">${escapeHtml(herbProfile.displayName || herbProfile.name)}</a><span class="toc-status published">名称资料</span>`
+          : `<span>${escapeHtml(entry.title)}</span><span class="toc-status">${isHerbIndex ? '古籍药名索引' : '正文整理中'}</span>`;
+      const searchText = herbProfile
+        ? `${entry.title} ${(herbProfile.aliases || []).join(' ')} ${(herbProfile.searchVariants || []).join(' ')}`
+        : entry.title;
+      return `<li data-search="${escapeHtml(`${volume.title} ${searchText}`)}"><span class="toc-number">${number}</span><div>${link}</div></li>`;
+    }).join('');
+    const unit = isHerbIndex ? '条名称索引' : '篇目录';
+    const readableLabel = isHerbIndex ? '名称资料' : '可读正文';
+    return `<section class="book-catalog-group" id="volume-${escapeHtml(volume.slug)}" aria-labelledby="volume-${escapeHtml(volume.slug)}-title">
+      <header class="book-catalog-group-heading"><div><p>${escapeHtml(book.title)}</p><h2 id="volume-${escapeHtml(volume.slug)}-title">${escapeHtml(volume.title)}</h2></div><span>${entries.length} ${unit} · ${readableLabel} ${readableCount}</span></header>
+      <ol class="classic-toc">${rows}</ol>
+    </section>`;
+  }).join('');
+  const volumeJumps = book.volumes.map((volume) => `<a href="#volume-${escapeHtml(volume.slug)}">${escapeHtml(volume.title)}</a>`).join('');
   const reviewedCount = book.id === 'shennong-bencao'
     ? (catalog.herbProfiles || []).filter(isPublishableHerbProfile).length
     : countPublished(book.id, publishedChapters);
   const reviewedLabel = book.id === 'shennong-bencao' ? '名称资料' : '已审正文';
   const body = `<section class="guji-book-hero"><div class="guji-container guji-book-grid"><div><p class="guji-eyebrow">${escapeHtml(book.subtitle)}</p><h1>《${escapeHtml(book.title)}》目录</h1><p class="guji-lead">${escapeHtml(book.summary)}</p><div class="guji-status"><span>目录 ${book.volumes.reduce((sum, volume) => sum + (volume.chapters || volume.entries).length, 0)} 条</span><span>${reviewedLabel} ${reviewedCount} 篇</span></div></div><div class="guji-source-card"><span>文献说明</span><p>${escapeHtml(book.historyNote)}</p><a href="${book.guideUrl}">了解这本书</a></div></div></section>
+  <section class="guji-section book-complete-catalog"><div class="guji-container"><div class="guji-section-heading"><div><p class="guji-eyebrow">一页完整目录</p><h2>直接选择篇章阅读</h2></div><p>无需再进入分册页面；“整理中”的条目只显示目录。</p></div><div class="guji-catalog-layout"><aside class="catalog-aside book-catalog-aside"><label for="catalogSearch">搜索整本书</label><input id="catalogSearch" type="search" placeholder="输入篇名或古籍药名" autocomplete="off"><p>同时搜索本书全部分部与篇章。</p><nav aria-label="分部快速定位">${volumeJumps}</nav></aside><div id="catalogResults">${catalogGroups}<p class="catalog-empty" hidden>本书目录中没有匹配条目。</p></div></div></div></section>
   ${renderBookGuide(book)}
-  <section class="guji-section"><div class="guji-container"><div class="guji-section-heading"><div><p class="guji-eyebrow">目录结构</p><h2>按分册与卷次浏览</h2></div><p>“整理中”的条目仅显示目录，不生成正文页。</p></div><div class="volume-grid">${volumes}</div></div></section>
   <section class="guji-section guji-section-muted"><div class="guji-container source-panel"><div><p class="guji-eyebrow">底本与出处</p><h2>${escapeHtml(source.label)}</h2><p>${escapeHtml(source.rightsNote)}</p></div><a href="${source.url}" rel="noopener noreferrer" target="_blank">查看来源记录</a></div></section>
   <section class="guji-section"><div class="guji-container">${book.id === 'shennong-bencao' ? renderBibliographicNotice() : renderNotice(book)}</div></section>`;
   return shell({ title: `《${book.title}》目录｜古籍经典原文`, description: `${book.title}${book.subtitle}篇章目录、文献来源和内容审核进度。`, canonical: `https://nihaixia.org/guji/${book.slug}/`, breadcrumbs: crumbs, body });
@@ -252,7 +284,7 @@ export function renderVolumePage(catalog, book, volume, publishedChapters = [], 
     const published = !isHerbIndex && publicByKey.get(`${book.id}/${volume.id}/${entry.slug}`);
     const herbProfile = isHerbIndex && herbByName.get(entry.title);
     const number = String(entry.order).padStart(2, '0');
-    const chapterUrl = book.id === 'shanghanlun' ? `/guji/${book.slug}/${entry.slug}/` : `/guji/${book.slug}/${volume.slug}/${entry.slug}/`;
+    const chapterUrl = chapterUrlFor(book, volume, entry);
     const herbUrl = herbProfile ? `/guji/${book.slug}/${volume.slug}/${herbProfile.slug}/` : '';
     const link = published
       ? `<a href="${chapterUrl}">${escapeHtml(entry.title)}</a><span class="toc-status published">已审可读</span>`
@@ -294,13 +326,12 @@ export function renderHerbProfilePage(catalog, book, volume, profile, navigation
     { name: '首页', url: '/' },
     { name: '经典原文', url: '/guji/' },
     { name: book.title, url: `/guji/${book.slug}/` },
-    { name: volume.title, url: `/guji/${book.slug}/${volume.slug}/` },
     { name: profile.displayName || profile.name, url: profileUrl }
   ];
   const body = `<section class="herb-profile-hero"><div class="guji-container herb-profile-hero-grid"><div><p class="guji-eyebrow">《${escapeHtml(book.title)}》· ${escapeHtml(profile.section)}</p><h1>${escapeHtml(profile.displayName || profile.name)}</h1><p class="guji-lead">整理这条名称在古籍目录中的位置、字形、异名和版本来源，便于文献检索与核对。</p></div><dl class="herb-profile-facts"><div><dt>三品位置</dt><dd>${escapeHtml(volume.title)}</dd></div><div><dt>古籍部类</dt><dd>${escapeHtml(profile.section)}</dd></div><div><dt>目录序号</dt><dd>${catalogOrder}</dd></div></dl></div></section>
   <section class="guji-section"><div class="guji-container herb-profile-layout"><article class="herb-profile-main"><p class="guji-eyebrow">名称档案</p><h2>这条资料收录什么</h2><p class="herb-index-summary">“${escapeHtml(profile.displayName || profile.name)}”收录于《${escapeHtml(book.title)}》${escapeHtml(volume.title)}目录，在本站当前索引中列为第 ${catalogOrder} 条。页面只保存可用于书目定位的名称资料。</p><dl class="herb-record-grid"><div><dt>目录正名</dt><dd>${escapeHtml(profile.name)}</dd></div><div><dt>所据分部</dt><dd>${escapeHtml(profile.section)}</dd></div><div><dt>索引路径</dt><dd>《${escapeHtml(book.title)}》／${escapeHtml(volume.title)}／${escapeHtml(profile.name)}</dd></div><div><dt>整理日期</dt><dd>${escapeHtml(catalog.updatedAt)}</dd></div></dl><div class="herb-reading"><h2>名称与版本提示</h2><ul>${notes}</ul></div></article><aside class="herb-profile-side"><section><p class="guji-eyebrow">异名线索</p><h2>所据条目附名</h2>${aliases}</section><section><p class="guji-eyebrow">检索字形</p><h2>交叉查找写法</h2>${variants}</section><section><p class="guji-eyebrow">收录范围</p><p>本站仅整理目录、名称和版本线索，不扩展解释古籍条目的现实用途。</p></section></aside></div></section>
   <section class="guji-section guji-section-muted"><div class="guji-container source-panel"><div><p class="guji-eyebrow">底本与出处</p><h2>${escapeHtml(source.label)}</h2><p>${escapeHtml(source.rightsNote)}</p></div><a href="${source.url}" rel="noopener noreferrer" target="_blank">核对来源原页</a></div></section>
-  <section class="guji-section"><div class="guji-container"><nav class="classic-navigation herb-navigation" aria-label="药名资料导航">${navLink(navigation.previous, '上一条')}<a class="back-toc" href="/guji/${book.slug}/${volume.slug}/">返回${escapeHtml(volume.title)}目录</a>${navLink(navigation.next, '下一条')}</nav>${renderBibliographicNotice()}</div></section>`;
+  <section class="guji-section"><div class="guji-container"><nav class="classic-navigation herb-navigation" aria-label="药名资料导航">${navLink(navigation.previous, '上一条')}<a class="back-toc" href="/guji/${book.slug}/#volume-${escapeHtml(volume.slug)}">返回完整目录</a>${navLink(navigation.next, '下一条')}</nav>${renderBibliographicNotice()}</div></section>`;
   return shell({
     title: `${profile.displayName || profile.name}｜《神农本草经》${profile.section}名称与异名`,
     description: `${profile.displayName || profile.name}在《神农本草经》${profile.section}中的目录位置、异名、检索字形与版本来源。`,
@@ -325,10 +356,9 @@ export function renderReaderPage(catalog, book, volume, chapter, navigation = {}
   if (!isPublicChapter(chapter)) throw new Error(`拒绝生成未通过四项门槛的正文：${chapter.title}`);
   if (book.id === 'shennong-bencao') throw new Error('V1 不生成《神农本草经》药物详情页');
   assertSafeSlug(chapter.slug, `${chapter.title} slug`);
-  const tocUrl = `/guji/${book.slug}/${volume.slug}/`;
-  const chapterBase = book.id === 'shanghanlun' ? `/guji/${book.slug}/` : tocUrl;
-  const chapterUrl = `${chapterBase}${chapter.slug}/`;
-  const crumbs = [{ name: '首页', url: '/' }, { name: '经典原文', url: '/guji/' }, { name: book.title, url: `/guji/${book.slug}/` }, { name: volume.title, url: tocUrl }, { name: chapter.title, url: chapterUrl }];
+  const tocUrl = `/guji/${book.slug}/#volume-${volume.slug}`;
+  const chapterUrl = chapterUrlFor(book, volume, chapter);
+  const crumbs = [{ name: '首页', url: '/' }, { name: '经典原文', url: '/guji/' }, { name: book.title, url: `/guji/${book.slug}/` }, { name: chapter.title, url: chapterUrl }];
   const paragraphs = chapter.paragraphs.map((paragraph, index) => `<p id="${escapeHtml(paragraph.id || `p${index + 1}`)}" tabindex="-1"><a class="paragraph-anchor" href="#${escapeHtml(paragraph.id || `p${index + 1}`)}" aria-label="链接到本段">¶</a>${escapeHtml(paragraph.text)}</p>`).join('');
   const navLink = (item, label) => item ? `<a href="${item.url}"><span>${label}</span><strong>${escapeHtml(item.title)}</strong></a>` : '<span></span>';
   const body = `<section class="reader-heading"><div class="guji-container reader-heading-grid"><div><p class="guji-eyebrow">《${escapeHtml(book.title)}》· ${escapeHtml(volume.title)} · 第 ${chapter.order} 篇</p><h1>${escapeHtml(chapter.title)}</h1><p>正文已通过来源、权利与内容合规审核。</p></div><div class="reader-tools"><div class="classic-settings" aria-label="阅读设置与篇章操作"><button type="button" data-font="down" aria-label="减小字号">字−</button><button type="button" data-font="up" aria-label="增大字号">字＋</button><button type="button" data-line="toggle" aria-label="调整行距">行距</button><button type="button" data-theme="toggle" aria-pressed="false">夜间</button><button type="button" data-share="chapter">分享</button><button type="button" data-copy="text">复制原文</button></div><p class="reader-action-status" role="status" aria-live="polite"></p></div></div></section>

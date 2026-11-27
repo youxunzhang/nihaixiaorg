@@ -171,6 +171,17 @@ button, input { font: inherit; }
 .toc-status.published { color: #fff; background: var(--green); }
 .catalog-empty { padding: 1.5rem; border: 1px dashed var(--line); text-align: center; }
 
+.book-complete-catalog { padding-top: clamp(2.5rem, 6vw, 5rem); }
+.book-catalog-aside { top: 7rem; }
+.book-catalog-aside nav { display: grid; gap: .45rem; margin-top: 1rem; }
+.book-catalog-aside nav a { display: block; padding: .55rem .65rem; border: 1px solid var(--line); border-radius: .45rem; background: #fff; }
+.book-catalog-group { scroll-margin-top: 6.5rem; }
+.book-catalog-group + .book-catalog-group { margin-top: 2.5rem; padding-top: 2.5rem; border-top: 1px solid var(--line); }
+.book-catalog-group-heading { display: flex; align-items: end; justify-content: space-between; gap: 1rem; margin-bottom: 1rem; }
+.book-catalog-group-heading p { margin: 0 0 .25rem; color: var(--red); font-size: .78rem; letter-spacing: .12em; }
+.book-catalog-group-heading h2 { margin: 0; color: var(--ink); font-size: clamp(1.55rem, 3vw, 2.2rem); }
+.book-catalog-group-heading > span { color: var(--muted); font-size: .85rem; }
+
 .reader-heading-grid { display: flex; align-items: end; justify-content: space-between; gap: 2rem; }
 .reader-tools { display: grid; justify-items: end; gap: .35rem; }
 .classic-settings { display: flex; flex-wrap: wrap; gap: .45rem; }
@@ -271,6 +282,7 @@ button, input { font: inherit; }
   .classic-toc { grid-template-columns: 1fr; }
   .classic-toc li > div { align-items: start; flex-direction: column; gap: .25rem; }
   .catalog-meta { flex-wrap: wrap; }
+  .book-catalog-group-heading { align-items: start; flex-direction: column; }
   .classic-reader { padding: 1.2rem; }
   .classic-reader > header { flex-direction: column; }
   .classic-reader dl div { grid-template-columns: 3.5rem minmax(0, 1fr); }
